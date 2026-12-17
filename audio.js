@@ -4,6 +4,7 @@ let ctx=null, master=null, sfxG=null, musG=null, melG=null;
 const A = { vol:.8, sfx:true, music:true, vib:true, tts:true, rate:1.05 };
 function ac(){
  if(!ctx){
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
   const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
   ctx=new C(); master=ctx.createGain(); master.connect(ctx.destination);
   sfxG=ctx.createGain(); sfxG.connect(master); musG=ctx.createGain(); musG.gain.value=.22; musG.connect(master); melG=ctx.createGain(); melG.gain.value=.9; melG.connect(master);
@@ -81,7 +82,7 @@ function music(mode){
  if(mode===musMode) return; musMode=mode; clearInterval(musTimer); musTimer=null;
  if(!mode||!A.music) return; const c=ac(); if(!c) return; musNext=c.currentTime+.1; musStep=0; musTimer=setInterval(musicTick,120);
 }
-function musicDuck(on){ if(musG&&ctx) musG.gain.setTargetAtTime(on?.04:.22,ctx.currentTime,.1); }
+function musicDuck(on){ if(musG&&ctx) musG.gain.setTargetAtTime(on?0:.22,ctx.currentTime,.1); }
 
 /* ── melodías de dominio público ── */
 let melStop=null;
@@ -134,9 +135,12 @@ function playClip(song,secs=5,onEnd,onStart){
 
 /* avances oficiales por URL (Deezer): un único reproductor que se desbloquea con el primer toque */
 let PA=null;
-const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+const SILENT='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
 function pa(){ if(!PA){ PA=new Audio(); PA.preload='auto'; } return PA; }
-function unlockMedia(){ const a=pa(); if(a.__u) return; a.__u=1; try{ a.src=SILENT; const p=a.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
+function unlockMedia(){ try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+ const a=pa(); if(a.__u||a.__try) return; a.__try=1;
+ try{ a.src=SILENT; a.volume=0; const p=a.play(); if(p&&p.then) p.then(()=>{ a.__u=1; a.__try=0; a.volume=1; },()=>{ a.__try=0; a.volume=1; }); else { a.__u=1; a.__try=0; } }catch(e){ a.__try=0; } }
+const mediaUnlocked=()=>!!(PA&&PA.__u);
 function playUrl(url,secs=5,onEnd,onStart){
  stopAll(); musicDuck(true); const a=pa(); let done=false, started=false, to=null, lt=null;
  const fin=()=>{ if(done) return; done=true; clearTimeout(to); clearTimeout(lt); try{ a.pause(); }catch(e){} a.onplaying=null; a.onerror=null; musicDuck(false); if(melStop===fin) melStop=null; onEnd&&onEnd(started); };
@@ -160,5 +164,5 @@ function say(text,onEnd){
   u.onend=f; u.onerror=f; speechSynthesis.speak(u); setTimeout(f, 1500+text.length*95); return true; }catch(e){ onEnd&&onEnd(false); return false; }
 }
 const canSpeak=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
-window.PAUDIO={A,ac,play,vib,music,musicDuck,playMelody,playClip,preload,playUrl,unlockMedia,stopAll,say,canSpeak,songsAll,songPut,songDel};
+window.PAUDIO={A,ac,play,vib,music,musicDuck,playMelody,playClip,preload,playUrl,unlockMedia,mediaUnlocked,stopAll,say,canSpeak,songsAll,songPut,songDel};
 })();

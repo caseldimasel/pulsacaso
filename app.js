@@ -188,7 +188,7 @@ function nextQ(first){
 const isSong=q=>q&&(q.sub==='clip'||q.sub==='dz');
 const songsOk=()=>CLIPS.length>0||DZ===true;
 function onShowQ(){ if(RES) return; const q=G()&&G().q; if(!q||S.screen!=='game'||G().ph!=='q') return;
- if(isSong(q)&&q.st==='open'&&!q.played) setTimeout(()=>{ if(!RES&&G()&&G().q===q){ q.played=1; playClip(); } },350);
+ if(isSong(q)&&q.st==='open'&&!q.played){ if(q.sub==='dz'&&DZC[q.hid]&&!DZC[q.hid].then){ q.played=1; playClip(); } else setTimeout(()=>{ if(!RES&&G()&&G().q===q){ q.played=1; playClip(); } },350); }
  else if(S.settings.autoRead&&q.kind!=='mime'&&!isSong(q)) readQ();
 }
 function endDuel(){
@@ -285,10 +285,11 @@ setInterval(tick,150);
 function playClip(extra){
  const q=G().q;
  if(q.sub==='dz'){ const h=pool('hits').find(x=>x.id===q.hid), secs=S.settings.secs+(extra||0); q.loading=1; q.playing=0; q.err=0; R();
-  const go=retry=>dzFind(h).then(r=>{ if(!G()||G().q!==q) return; q.link=r.link;
+  const run=(r,retry)=>{ if(!G()||G().q!==q) return; q.link=r.link;
     AU.playUrl(r.url,secs,ok=>{ if(!G()||G().q!==q) return; if(!ok&&!retry){ delete DZC[h.id]; go(true); return; } q.playing=0; q.loading=0; if(ok) q.heard=1; else q.err=1; R(); },
-     ()=>{ if(!G()||G().q!==q) return; G().dzFails=0; q.loading=0; q.playing=secs; R(); }); })
-   .catch(e=>{ if(!G()||G().q!==q) return; q.loading=0; if(e&&e.message==='nf'){ DZBAD[h.id]=1; dzSkip(q); } else { q.err=1; R(); toast('No llego a Deezer. ¿Hay internet?'); } });
+     ()=>{ if(!G()||G().q!==q) return; G().dzFails=0; q.loading=0; q.playing=secs; R(); }); };
+  const go=retry=>{ const c=DZC[h.id]; if(c&&!c.then&&!retry){ run(c,retry); return; } dzFind(h).then(r=>run(r,retry))
+   .catch(e=>{ if(!G()||G().q!==q) return; q.loading=0; if(e&&e.message==='nf'){ DZBAD[h.id]=1; dzSkip(q); } else { q.err=1; R(); toast('No llego a Deezer. ¿Hay internet?'); } }); };
   go(false); return; } const c=CLIPS.find(x=>x.id===q.clip); if(!c){ toast('No encuentro el audio de esta canción'); return; }
  const secs=S.settings.secs+(extra||0); q.playing=0; q.loading=1; R();
  AU.playClip(c,secs,()=>{ if(G()&&G().q===q){ q.playing=0; q.loading=0; q.heard=1; R(); } },()=>{ if(G()&&G().q===q){ q.loading=0; q.playing=secs; R(); } });
@@ -387,12 +388,12 @@ SCR.how=()=>`<div class="scr">${topBar('Cómo se juega')}<div class="main">
  <div class="card"><h3>Pulsadores</h3><p>La app escucha dos teclas (por defecto <span class="key">1</span> y <span class="key">2</span>). Si tus pulsadores envían una tecla al móvil, asígnalos en Ajustes. Si no, el lector toca el botón del equipo que pulsó primero.</p></div>
  </div></div>`;
 
-SCR.players=()=>{ const P=S.players; const col=i=>`<div class="col ${TC[i]}"><h3>${TN[i]} · ${team(i).length}</h3>${P.filter(p=>p.team===i).map(p=>`<button class="chip ${p.on?'':'off'}" data-a="pl" data-v="${p.id}">${av(p)}<span class="nm">${esc(p.name)}</span></button>`).join('')||'<p class="mut small c">Toca a alguien del banquillo</p>'}</div>`;
+SCR.players=()=>{ const P=S.players; const col=i=>`<div class="col ${TC[i]}"><h3>${TN[i]} · ${team(i).length}</h3>${P.filter(p=>p.team===i).map(p=>`<button class="chip ${p.on?'':'off'}" data-a="pl" data-v="${p.id}">${av(p)}<span class="nm">${esc(p.name)}</span></button>`).join('')||'<p class="mut small c">Pulsa Sortear o toca un nombre</p>'}</div>`;
  const bench=P.filter(p=>p.team==null);
  return `<div class="scr">${topBar('Equipos')}<div class="main">
  <div class="row" style="margin-bottom:10px"><button class="btn sm y" data-a="drawTeams">${ic('shuffle')}Sortear equipos</button><button class="btn sm" data-a="addPl">${ic('plus')}Añadir</button></div>
  <div class="cols">${col(0)}${col(1)}</div>
- <div class="lbl">Banquillo (no juegan) · toca para colocar</div><div class="bench">${bench.map(p=>`<button class="chip" data-a="pl" data-v="${p.id}">${av(p)}<span class="nm">${esc(p.name)}</span></button>`).join('')||'<span class="mut small">Nadie en el banquillo</span>'}</div>
+ <div class="lbl">Sin equipo · toca para colocar (o pulsa Sortear)</div><div class="bench">${bench.map(p=>`<button class="chip ${p.on===false?'off':''}" data-a="pl" data-v="${p.id}">${av(p)}<span class="nm">${esc(p.name)}</span></button>`).join('')||'<span class="mut small">Todos tienen equipo</span>'}</div>
  <p class="mut small">Toca un nombre para cambiarlo de equipo, renombrarlo o quitarlo.</p>
  </div><div class="bottom"><button class="btn y xl" data-a="go" data-v="setup" ${team(0).length&&team(1).length?'':'disabled'}>Siguiente</button></div></div>`; };
 
@@ -527,9 +528,9 @@ SCR.hist=()=>`<div class="scr">${topBar('Historial')}<div class="main">
 /* ───────── hojas ───────── */
 function sheetHTML(){ if(!SHEET) return ''; let h='';
  if(SHEET.t==='pl'){ const p=S.players.find(x=>x.id===SHEET.id); if(!p) return '';
-  h=`<h3>${esc(p.name)}</h3><div class="lbl">Equipo</div><div class="row"><button class="btn A" data-a="setTeam" data-v="0">AZUL</button><button class="btn B" data-a="setTeam" data-v="1">ROJO</button><button class="btn" data-a="setTeam" data-v="-1">Banquillo</button></div>
+  h=`<h3>${esc(p.name)}</h3><div class="lbl">Equipo</div><div class="row"><button class="btn A" data-a="setTeam" data-v="0">AZUL</button><button class="btn B" data-a="setTeam" data-v="1">ROJO</button><button class="btn" data-a="setTeam" data-v="-1">Sin equipo</button></div><button class="btn ghost" style="width:100%;margin-top:8px" data-a="offPl">${p.on===false?'Vuelve a jugar hoy':'No juega hoy'}</button>
   <div class="lbl">Nombre</div><form data-f="rename"><input type="text" id="nm" value="${esc(p.name)}" maxlength="18" autocomplete="off"><div class="row" style="margin-top:10px"><button class="btn y" type="submit">Guardar</button><button class="btn ghost" type="button" data-a="delPl">${ic('trash')}Borrar</button></div></form>`; }
- if(SHEET.t==='add') h=`<h3>Añadir jugador</h3><form data-f="add"><input type="text" id="nm" placeholder="Nombre" maxlength="18" autocomplete="off"><div class="row" style="margin-top:10px"><button class="btn A" type="submit" data-v="0">A AZUL</button><button class="btn B" type="submit" data-v="1">A ROJO</button></div></form>`;
+ if(SHEET.t==='add') h=`<h3>Añadir jugador</h3><form data-f="add"><input type="text" id="nm" placeholder="Nombre" maxlength="18" autocomplete="off"><button class="btn y" type="submit" data-v="-1" style="width:100%;margin-top:10px">${ic('plus')}Añadir (sin equipo)</button><div class="row" style="margin-top:8px"><button class="btn A" type="submit" data-v="0">Directo al AZUL</button><button class="btn B" type="submit" data-v="1">Directo al ROJO</button></div><p class="mut small" style="margin-top:10px">Añade a todos y luego pulsa «Sortear equipos» para repartirlos al azar.</p></form>`;
  if(SHEET.t==='gmenu'){ const g=G(); h=`<h3>Pausa</h3><div class="menu" style="padding:0">
   <button class="btn" data-a="undo">${ic('undo')}Deshacer la última decisión</button>
   ${g.ph==='q'?`<button class="btn" data-a="skipDuel">${ic('skip')}Terminar este duelo ya</button>`:''}
@@ -562,7 +563,7 @@ function R(){
 }
 let snowOn=false; function snow(){ const on=document.body.classList.contains('xmas')&&!matchMedia('(prefers-reduced-motion: reduce)').matches; if(on===snowOn) return; snowOn=on; let el=$('.snow');
  if(!on){ if(el) el.remove(); return; } el=document.createElement('div'); el.className='snow'; el.innerHTML=Array.from({length:26},()=>`<i style="left:${rnd(100)}%;animation-duration:${6+rnd(8)}s;animation-delay:-${rnd(12)}s;opacity:${.3+Math.random()*.6}"></i>`).join(''); document.body.prepend(el); }
-function updMusic(){ const m=S.settings.music&&(S.screen==='menu'||S.screen==='intro'||(S.screen==='game'&&G()&&G().ph==='end'))?(S.screen==='game'?'win':(S.settings.ctx==='navidad'?'xmas':'lobby')):null; if(!GEST) return; AU.music(AU.A.music&&m?m:null); }
+function updMusic(){ const g=S.screen==='game'&&G(); const m=S.settings.music?(g&&g.ph==='end'?'win':(S.settings.ctx==='navidad'?'xmas':(g&&g.duels[g.di]&&g.duels[g.di].cat==='final'?'final':'lobby'))):null; if(!GEST) return; AU.music(AU.A.music&&m?m:null); }
 
 /* ───────── tarjeta ───────── */
 function makeCard(){ const g=G(); const c=document.createElement('canvas'); c.width=1080; c.height=1350; const x=c.getContext('2d'); const w=g.winner;
@@ -587,9 +588,10 @@ A.resume=()=>{ AU.ac(); S.screen='game'; save(); R(); wake(); onShowQ(); };
 A.toMenu=()=>{ SHEET=null; closeRes(true); AU.stopAll(); S.screen='menu'; save(); R(); };
 A.pl=v=>openSheet({t:'pl',id:v});
 A.setTeam=v=>{ const p=S.players.find(x=>x.id===SHEET.id); const t=+v; p.team=t<0?null:t; p.on=true; save(); closeSheet(); };
+A.offPl=()=>{ const p=S.players.find(x=>x.id===SHEET.id); p.on=p.on===false; if(!p.on) p.team=null; save(); closeSheet(); };
 A.delPl=()=>{ S.players=S.players.filter(x=>x.id!==SHEET.id); save(); closeSheet(); };
 A.addPl=()=>openSheet({t:'add'});
-A.drawTeams=()=>{ let pl=S.players.filter(p=>p.team!=null); if(pl.length<2) pl=S.players; const ps=shuffle(pl); ps.forEach((p,i)=>{ p.team=i%2; p.on=true; }); AU.play('roll'); save(); R(); toast('¡Equipos sorteados!'); };
+A.drawTeams=()=>{ const pl=S.players.filter(p=>p.on!==false); if(pl.length<2){ toast('Añade al menos 2 jugadores'); return; } const ps=shuffle(pl); ps.forEach((p,i)=>{ p.team=i%2; p.on=true; }); AU.play('roll'); save(); R(); toast('¡Equipos sorteados!'); };
 A.ctx=v=>{ S.settings.ctx=v; save(); R(); };
 A.len=v=>{ S.settings.len=v; S.settings.nDuels=LENS[v][0]; save(); R(); };
 A.qpd=v=>{ S.settings.qpd=+v; save(); R(); };
@@ -647,7 +649,7 @@ A.delSong=async()=>{ const id=SHEET.id; CLIPS=CLIPS.filter(c=>c.id!==id); try{ a
 /* formularios */
 function onSubmit(e){ const f=e.target.closest('form'); if(!f) return; e.preventDefault(); const k=f.dataset.f;
  if(k==='rename'){ const n=($('#nm').value||'').trim(); if(n){ S.players.find(x=>x.id===SHEET.id).name=n; save(); } closeSheet(); }
- if(k==='add'){ const n=($('#nm').value||'').trim(); if(!n){ toast('Escribe un nombre'); return; } const t=e.submitter?+e.submitter.dataset.v:0; S.players.push({id:'p'+uid(),name:n,team:t,on:true}); save(); SHEET={t:'add'}; R(); toast(`${n} va al ${TN[t]}`); }
+ if(k==='add'){ const n=($('#nm').value||'').trim(); if(!n){ toast('Escribe un nombre'); return; } const sv=e.submitter&&e.submitter.dataset.v; const t=sv==null||sv===''?-1:+sv; S.players.push({id:'p'+uid(),name:n,team:t<0?null:t,on:true}); save(); SHEET={t:'add'}; R(); const i=$('#nm'); if(i) i.focus(); toast(t<0?`${n} añadido · falta sortear`:`${n} va al ${TN[t]}`); }
  if(k==='song'){ const c=CLIPS.find(x=>x.id===SHEET.id); c.title=$('#st').value.trim()||c.title; c.artist=$('#sa').value.trim(); c.start=Math.max(0,+$('#ss').value||0); AU.songPut(c).catch(()=>{}); closeSheet(); }
 }
 function matchHit(fname){ const base=fname.replace(/\.[a-z0-9]+$/i,'').replace(/^\d+[\s._-]+/,'').replace(/_/g,' '); const n=norm(base);
@@ -660,7 +662,8 @@ async function onUpload(files){ let n=0; for(const f of files){ if(!/^audio\//.t
  toast(n?`${n} canciones cargadas`:'No he encontrado audio en esos archivos'); R(); }
 
 /* eventos */
-document.addEventListener('click',e=>{ const el=e.target.closest('[data-a]'); if(!el||el.tagName==='FORM') return; if(el.type==='submit'&&el.form) return; if(!GEST) AU.unlockMedia(); GEST=true; const a=el.dataset.a; if(!A[a]) return;
+document.addEventListener('click',e=>{ if(!AU.mediaUnlocked()) AU.unlockMedia(); const fc=e.target.closest('button[type=submit],input,textarea,select,label'); if(fc&&fc.closest('form')){ if(!GEST){ GEST=true; updMusic(); } return; }
+ const el=e.target.closest('[data-a]'); if(!el||el.tagName==='FORM') return; GEST=true; const a=el.dataset.a; if(!A[a]) return;
  if(a!=='ovClose'&&el.classList.contains('ov')) return; e.preventDefault(); AU.ac(); A[a](el.dataset.v,e); });
 document.addEventListener('submit',onSubmit);
 document.addEventListener('change',e=>{ if(e.target.id==='up'&&e.target.files) onUpload([...e.target.files]); });
