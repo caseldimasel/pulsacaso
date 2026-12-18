@@ -1,4 +1,4 @@
-# Pulsacaso
+# El Consultorio
 
 Juego de pulsadores para cenas: equipo Azul contra equipo Rojo, en duelos uno contra uno, desde un solo móvil.
 Quien lleva el móvil ve la pregunta y la respuesta y marca quién pulsó y si acertó. Pulsar por si acaso resta.

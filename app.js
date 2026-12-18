@@ -1,4 +1,4 @@
-/* PULSACASO — juego de pulsadores por parejas: Azul contra Rojo, un solo móvil */
+/* EL CONSULTORIO — juego de pulsadores por parejas: Azul contra Rojo, un solo móvil */
 {
 'use strict';
 const D=window.PDATA, AU=window.PAUDIO;
@@ -355,7 +355,7 @@ const SCR={};
 const logoSVG=()=>`<svg viewBox="0 0 200 200"><ellipse cx="100" cy="150" rx="86" ry="30" fill="#0b0812"/><path d="M14 120v30c0 17 39 30 86 30s86-13 86-30v-30z" fill="#3a2e4d"/><ellipse cx="100" cy="120" rx="86" ry="30" fill="#4a3c60"/>
  <g class="cap"><path d="M30 92v24c0 12 31 22 70 22s70-10 70-22V92z" fill="#C91F33"/><ellipse cx="100" cy="92" rx="70" ry="24" fill="#FF3B4E"/><path d="M100 68a70 24 0 0 0-70 24h70z" fill="#2F6BFF"/><path d="M30 92a70 24 0 0 0 70 24V92z" fill="#1B47C4"/><path d="M100 92v24a70 24 0 0 0 70-24z" fill="#C91F33" opacity=".0"/>
  <text x="100" y="104" text-anchor="middle" font-family="Lilita One" font-size="40" fill="#FFD23F" stroke="#2B1A00" stroke-width="3" paint-order="stroke">?</text></g></svg>`;
-const wordmark=()=>`<div class="wm"><span class="a">PULSA</span><span class="b">CASO</span></div>`;
+const wordmark=()=>`<div class="wm"><span class="a">EL</span><span class="b">CONSULTORIO</span></div>`;
 function topBar(t,back='menu',right=''){ return `<div class="top"><button class="ib" data-a="go" data-v="${back}" aria-label="Volver">${ic('back')}</button><h2>${esc(t)}</h2>${right||'<span style="width:46px"></span>'}</div>`; }
 const av=p=>`<span class="av ${p.team===0?'A':p.team===1?'B':'N'}">${esc((p.name||'?').trim()[0]||'?')}</span>`;
 const fmtT=s=>s%60?`${Math.floor(s/60)} min ${s%60} s`:`${s/60} min`;
@@ -363,13 +363,13 @@ const tg=(a,v,on,label)=>`<button class="tg ${on?'on':''}" data-a="${a}" data-v=
 const seg=(a,cur,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${String(cur)===String(v)?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`).join('')}</div>`;
 
 SCR.intro=()=>`<div class="scr" style="justify-content:center;align-items:center;gap:18px;padding:24px" data-a="introGo">
- <div class="logo"><div class="bt">${logoSVG()}</div>${wordmark()}<div class="slogan">Pulsa si lo sabes. Si no… pulsacaso.</div></div>
+ <div class="logo"><div class="bt">${logoSVG()}</div>${wordmark()}<div class="slogan">Azul contra Rojo. Pulsa si lo sabes.</div></div>
  <button class="btn y xl" style="width:min(340px,90%)" data-a="introGo">¡Empezar!</button>
  <p class="mut small c">Azul contra Rojo · un móvil y dos pulsadores</p></div>`;
 
 SCR.menu=()=>{ const g=G(); const live=g&&g.ph!=='end';
  return `<div class="scr"><div class="main" style="display:flex;flex-direction:column;justify-content:center">
- <div class="logo" style="margin:4px 0 10px"><div class="bt" style="width:min(34vw,150px)">${logoSVG()}</div>${wordmark()}<div class="slogan">Pulsa si lo sabes. Si no… pulsacaso.</div></div>
+ <div class="logo" style="margin:4px 0 10px"><div class="bt" style="width:min(34vw,150px)">${logoSVG()}</div>${wordmark()}<div class="slogan">Azul contra Rojo. Pulsa si lo sabes.</div></div>
  <div class="menu" style="padding:6px 0">
  ${live?`<button class="btn y xl" data-a="resume">${ic('play')}Continuar · AZUL ${g.score[0]} – ${g.score[1]} ROJO</button>`:''}
  <button class="btn ${live?'':'y xl'}" data-a="go" data-v="players">${ic('users')}${live?'Nueva partida':'Nueva partida'}</button>
@@ -405,7 +405,7 @@ SCR.setup=()=>{ const st=S.settings;
  ${tg('tgSet','final',st.final,'Ronda final: todos al pulsador, puntos dobles')}
  <div class="lbl">Retos que entran</div>
  ${Object.entries(CATS).filter(([k])=>k!=='final'&&(k!=='xmas'||st.ctx==='navidad')).map(([k,c])=>`<button class="catbig" style="margin-bottom:8px;${st.cats[k]?'':'opacity:.45'}" data-a="cat" data-v="${k}"><span class="ic">${ic(c.i)}</span><div style="flex:1"><h3 style="font-size:20px">${c.n}</h3><p>${c.d}</p></div><span class="tg ${st.cats[k]?'on':''}" style="width:auto"><span class="sw"></span></span></button>`).join('')}
- ${st.cats.song?(DZ===true?`<p class="mut small">«5 Segundos» usa Deezer: ${D.hits.length} temazos listos, sin cargar nada.${CLIPS.length?` Y tus ${CLIPS.length} canciones.`:''}</p>`:DZ===null&&!CLIPS.length?`<p class="mut small">Comprobando si Deezer está disponible…</p>`:CLIPS.length?`<p class="mut small">«5 Segundos» usará tus ${CLIPS.length} canciones cargadas.</p>`:`<div class="card" style="margin:0 0 8px;box-shadow:inset 0 0 0 2px var(--y)"><p style="margin:0;font-weight:800">Ahora mismo no llego a Deezer, así que «5 Segundos» no saldrá. Hace falta internet y abrir Pulsacaso desde su web (dentro de Claude está bloqueado).</p></div>`):''}
+ ${st.cats.song?(DZ===true?`<p class="mut small">«5 Segundos» usa Deezer: ${D.hits.length} temazos listos, sin cargar nada.${CLIPS.length?` Y tus ${CLIPS.length} canciones.`:''}</p>`:DZ===null&&!CLIPS.length?`<p class="mut small">Comprobando si Deezer está disponible…</p>`:CLIPS.length?`<p class="mut small">«5 Segundos» usará tus ${CLIPS.length} canciones cargadas.</p>`:`<div class="card" style="margin:0 0 8px;box-shadow:inset 0 0 0 2px var(--y)"><p style="margin:0;font-weight:800">Ahora mismo no llego a Deezer, así que «5 Segundos» no saldrá. Hace falta internet y abrir El Consultorio desde su web (dentro de Claude está bloqueado).</p></div>`):''}
  <div class="lbl">Puntos</div>
  <div class="card" style="margin:0">${[['hit','Acierto','+'],['fail','Fallo','−'],['plof','¡Pulsacaso!','−'],['reb','Rebote','+'],['hum','Canción solo tarareada','+']].map(([k,l,s])=>`<div class="row" style="margin:4px 0"><span style="flex:2;font-weight:800">${l}</span><button class="ib" data-a="pt" data-v="${k}|-1">−</button><b class="d" style="flex:0 0 54px;text-align:center;font-size:26px">${s}${st.pts[k]}</b><button class="ib" data-a="pt" data-v="${k}|1">+</button></div>`).join('')}</div>
  </div><div class="bottom"><button class="btn y xl" data-a="start">${ic('play')}¡A jugar!</button></div></div>`; };
@@ -490,7 +490,7 @@ function endScr(){ const g=G(), w=g.winner;
 
 SCR.songs=()=>`<div class="scr">${topBar('Canciones')}<div class="main">
  <div class="card" style="box-shadow:inset 0 0 0 2px ${DZ===true?'var(--ok)':'var(--bad)'}"><h3>Canciones de Deezer</h3>
- <p class="small" style="margin:0 0 10px">${DZ===true?`<b style="color:var(--ok)">Funcionando.</b> ${D.hits.length} temazos listos, no hace falta descargar nada. Suenan ${S.settings.secs} segundos del avance oficial de 30 s de Deezer (a veces es el estribillo). Necesita internet.`:DZ===null?'Comprobando conexión con Deezer…':'<b style="color:var(--bad)">No disponible aquí.</b> Hace falta internet y abrir Pulsacaso desde su web: dentro de Claude las conexiones a Deezer están bloqueadas.'}</p>
+ <p class="small" style="margin:0 0 10px">${DZ===true?`<b style="color:var(--ok)">Funcionando.</b> ${D.hits.length} temazos listos, no hace falta descargar nada. Suenan ${S.settings.secs} segundos del avance oficial de 30 s de Deezer (a veces es el estribillo). Necesita internet.`:DZ===null?'Comprobando conexión con Deezer…':'<b style="color:var(--bad)">No disponible aquí.</b> Hace falta internet y abrir El Consultorio desde su web: dentro de Claude las conexiones a Deezer están bloqueadas.'}</p>
  ${DZ===true?`<button class="btn sm" data-a="dzTest">${ic('play')}Probar una al azar</button>`:`<button class="btn sm ghost" data-a="dzRetry">Volver a comprobar</button>`}</div>
  <div class="card"><h3>Tus propios MP3 (opcional)</h3><p class="small" style="margin:0 0 10px">Si quieres, carga también los MP3 que tengas (puedes elegir muchos a la vez). En el duelo suena el principio de cada una durante ${S.settings.secs} segundos, saltando el silencio inicial. Si el archivo se llama «Artista - Título.mp3», lo reconozco solo. Se guardan en este móvil.</p>
  <label class="btn y" style="cursor:pointer">${ic('plus')}Cargar canciones<input id="up" type="file" accept="audio/*" multiple style="display:none"></label>
@@ -575,7 +575,7 @@ function makeCard(){ const g=G(); const c=document.createElement('canvas'); c.wi
  const wrap=(s,y)=>{ const words=s.split(' '); let line='',yy=y; words.forEach(wd=>{ if(x.measureText(line+wd).width>940){ x.fillText(line,540,yy); line=''; yy+=50; } line+=wd+' '; }); x.fillText(line,540,yy); return yy; };
  let y=wrap('AZUL: '+tl(0),790); y=wrap('ROJO: '+tl(1),y+70);
  x.fillStyle='#FFD23F'; x.font='bold 44px Nunito'; (g.awards||[]).slice(0,3).forEach((a,i)=>{ x.fillText(`${a.n}: ${a.who}`,540,y+110+i*64); });
- x.fillStyle='rgba(255,255,255,.7)'; x.font='bold 34px Nunito'; x.fillText(new Date(g.created).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})+' · Pulsa si lo sabes. Si no… pulsacaso.',540,1300);
+ x.fillStyle='rgba(255,255,255,.7)'; x.font='bold 34px Nunito'; x.fillText(new Date(g.created).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})+' · El Consultorio',540,1300);
  return c; }
 let CARD=null;
 function cardText(){ const g=G(), w=g.winner; return `PULSACASO · ${w<0?'Empate':'Gana '+TN[w]} ${g.score[0]}–${g.score[1]}\n${(g.awards||[]).map(a=>`${a.n}: ${a.who}`).join('\n')}`; }
@@ -632,7 +632,7 @@ A.rank=()=>openSheet({t:'rank'});
 A.adj=v=>{ const [i,d]=v.split('|'); snap(); G().score[+i]+=+d; save(); R(); };
 A.rematch=()=>{ AU.ac(); S.game=null; newGame(); AU.play('duel'); };
 A.card=async()=>{ try{ await document.fonts.ready; }catch(e){} CARD=makeCard(); openSheet({t:'card',url:CARD.toDataURL('image/png')}); };
-A.dl=async()=>{ if(!CARD) return; const blob=await new Promise(r=>CARD.toBlob(r,'image/png')); const name='pulsacaso-'+new Date().toISOString().slice(0,10)+'.png';
+A.dl=async()=>{ if(!CARD) return; const blob=await new Promise(r=>CARD.toBlob(r,'image/png')); const name='el-consultorio-'+new Date().toISOString().slice(0,10)+'.png';
  try{ if(window.claude&&claude.use){ const d=await claude.use('downloads'); if(d){ await d.save({filename:name,data:blob}); toast('Imagen guardada'); return; } } }catch(e){}
  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); toast('Descargando…'); }catch(e){ toast('Mantén pulsada la imagen para guardarla'); } };
 A.copyRes=async()=>{ try{ await navigator.clipboard.writeText(cardText()); toast('Copiado'); }catch(e){ toast('No se pudo copiar'); } };
