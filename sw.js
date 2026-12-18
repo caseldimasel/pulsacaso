@@ -1,5 +1,5 @@
 /* Pulsacaso — funciona sin conexión cuando se instala como app */
-const C='pulsacaso-v5', F=['./','index.html','styles.css','data.js','data2.js','audio.js','app.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
+const C='pulsacaso-v6', F=['./','index.html','styles.css','data.js','data2.js','audio.js','app.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{ if(e.request.method!=='GET') return; const u=new URL(e.request.url); if(u.origin!==location.origin&&!/fonts\.(googleapis|gstatic)/.test(u.host)) return; e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{ if(res.ok&&(new URL(e.request.url).origin===location.origin||/fonts\.(googleapis|gstatic)/.test(e.request.url))){ const cl=res.clone(); caches.open(C).then(c=>c.put(e.request,cl)); } return res; }).catch(()=>caches.match('index.html')))); });

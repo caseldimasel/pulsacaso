@@ -355,7 +355,7 @@ const SCR={};
 const logoSVG=()=>`<svg viewBox="0 0 200 200"><ellipse cx="100" cy="150" rx="86" ry="30" fill="#0b0812"/><path d="M14 120v30c0 17 39 30 86 30s86-13 86-30v-30z" fill="#3a2e4d"/><ellipse cx="100" cy="120" rx="86" ry="30" fill="#4a3c60"/>
  <g class="cap"><path d="M30 92v24c0 12 31 22 70 22s70-10 70-22V92z" fill="#C91F33"/><ellipse cx="100" cy="92" rx="70" ry="24" fill="#FF3B4E"/><path d="M100 68a70 24 0 0 0-70 24h70z" fill="#2F6BFF"/><path d="M30 92a70 24 0 0 0 70 24V92z" fill="#1B47C4"/><path d="M100 92v24a70 24 0 0 0 70-24z" fill="#C91F33" opacity=".0"/>
  <text x="100" y="104" text-anchor="middle" font-family="Lilita One" font-size="40" fill="#FFD23F" stroke="#2B1A00" stroke-width="3" paint-order="stroke">?</text></g></svg>`;
-const wordmark=()=>`<div class="wm"><span class="a">EL</span><span class="b">CONSULTORIO</span></div>`;
+const wordmark=()=>`<div class="wm"><span class="a">EL</span><span class="b"><i class="r">CONSUL</i><i class="z">TORIO</i></span></div>`;
 function topBar(t,back='menu',right=''){ return `<div class="top"><button class="ib" data-a="go" data-v="${back}" aria-label="Volver">${ic('back')}</button><h2>${esc(t)}</h2>${right||'<span style="width:46px"></span>'}</div>`; }
 const av=p=>`<span class="av ${p.team===0?'A':p.team===1?'B':'N'}">${esc((p.name||'?').trim()[0]||'?')}</span>`;
 const fmtT=s=>s%60?`${Math.floor(s/60)} min ${s%60} s`:`${s/60} min`;
